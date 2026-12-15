@@ -37,6 +37,6 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: LockDeck build ${{ github.run_number }}
+          tag_name: v1.${{ github.run_number }}
+          name: LockDeck v1.${{ github.run_number }}
           files: LockDeck.apk
