@@ -1,0 +1,37 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.poopytom.lockdeck'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.poopytom.lockdeck'
+        minSdk 27
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // Fixed key so new builds install over old ones without uninstalling.
+    signingConfigs {
+        lockdeck {
+            storeFile file('lockdeck.jks')
+            storePassword 'lockdeck'
+            keyAlias 'lockdeck'
+            keyPassword 'lockdeck'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.lockdeck
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

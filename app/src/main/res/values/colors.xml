@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="body_top">#34312D</color>
+    <color name="body_bottom">#1C1A18</color>
+    <color name="lcd_bg">#B5C592</color>
+    <color name="lcd_ink">#1E2914</color>
+    <color name="lcd_ink_dim">#5A6B45</color>
+    <color name="stamp">#8A857B</color>
+    <color name="clock">#E4DFD2</color>
+    <color name="led_on">#FF4A3A</color>
+    <color name="icon_bg">#2A2724</color>
+</resources>

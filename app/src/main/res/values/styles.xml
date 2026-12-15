@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="SetupTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/body_bg</item>
+        <item name="android:colorAccent">@color/lcd_bg</item>
+        <item name="android:statusBarColor">@color/body_top</item>
+        <item name="android:navigationBarColor">@color/body_bottom</item>
+    </style>
+
+    <style name="PlayerTheme" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@drawable/body_bg</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">false</item>
+        <item name="android:navigationBarColor">@color/body_bottom</item>
+    </style>
+
+    <style name="Lcd">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/lcd_ink</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Stamp">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/stamp</item>
+        <item name="android:letterSpacing">0.18</item>
+        <item name="android:textSize">10sp</item>
+    </style>
+
+    <style name="SetupText">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">@color/clock</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+</resources>

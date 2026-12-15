@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            style="@style/SetupText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.15"
+            android:text="LOCKDECK"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/SetupText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:text="A retro music player for your lock screen."
+            android:textColor="@color/stamp"
+            android:textSize="12sp" />
+
+        <!-- step 1 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/card_bg"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                style="@style/SetupText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="1. Notification access"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/SetupText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lets LockDeck see what music is playing."
+                android:textColor="@color/stamp"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/status_notif"
+                style="@style/SetupText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" />
+
+            <Button
+                android:id="@+id/btn_notif"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Open settings" />
+
+            <TextView
+                style="@style/SetupText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Greyed out? Go to Settings → Apps → LockDeck → ⋮ (top right) → Allow restricted settings, then try again."
+                android:textColor="@color/stamp"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- step 2 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/card_bg"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                style="@style/SetupText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="2. Display over other apps"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/SetupText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lets the player open while the screen is off, so it's already there when you wake the phone."
+                android:textColor="@color/stamp"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/status_overlay"
+                style="@style/SetupText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" />
+
+            <Button
+                android:id="@+id/btn_overlay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Open settings" />
+        </LinearLayout>
+
+        <Switch
+            android:id="@+id/sw_enabled"
+            style="@style/SetupText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Show player on lock screen" />
+
+        <Button
+            android:id="@+id/btn_preview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Preview player" />
+
+        <TextView
+            style="@style/SetupText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Keypad on the player: 4 = back, 5 = play/pause, 6 = next. Drag the bar to scrub."
+            android:textColor="@color/stamp"
+            android:textSize="11sp" />
+    </LinearLayout>
+</ScrollView>
