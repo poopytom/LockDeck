@@ -27,8 +27,9 @@ public class PlayerActivity extends Activity implements MediaHub.Listener {
     static final String EXTRA_FROM_LOCK = "from_lock";
 
     private ArtView art;
-    private TextView title, artist, elapsed, remaining, clock, led;
-    private SegmentBar bar;
+    private BackdropView backdrop;
+    private TextView title, artist, elapsed, remaining, clock;
+    private SeekSlider bar;
     private RetroButton prev, play, next;
 
     private boolean fromLock;
@@ -60,12 +61,12 @@ public class PlayerActivity extends Activity implements MediaHub.Listener {
         fromLock = getIntent().getBooleanExtra(EXTRA_FROM_LOCK, false);
 
         art = findViewById(R.id.art);
+        backdrop = findViewById(R.id.backdrop);
         title = findViewById(R.id.title);
         artist = findViewById(R.id.artist);
         elapsed = findViewById(R.id.elapsed);
         remaining = findViewById(R.id.remaining);
         clock = findViewById(R.id.clock);
-        led = findViewById(R.id.led);
         bar = findViewById(R.id.bar);
         prev = findViewById(R.id.prev);
         play = findViewById(R.id.play);
@@ -73,6 +74,8 @@ public class PlayerActivity extends Activity implements MediaHub.Listener {
 
         prev.setIcon(RetroButton.ICON_PREV);
         next.setIcon(RetroButton.ICON_NEXT);
+        play.setFilled(true);
+        applyArt(null);
 
         prev.setOnClickListener(v -> skipPrev());
         play.setOnClickListener(v -> togglePlay());
@@ -138,19 +141,17 @@ public class PlayerActivity extends Activity implements MediaHub.Listener {
                 finish();
                 return;
             }
-            setTextIfChanged(title, "NOTHING PLAYING");
+            setTextIfChanged(title, "Nothing playing");
             setTextIfChanged(artist, "Start some music first");
             if (shownArt != null) {
                 shownArt = null;
-                art.setArt(null);
+                applyArt(null);
             }
             play.setIcon(RetroButton.ICON_PLAY);
-            led.setText("■ STOP");
-            led.setAlpha(0.35f);
             bar.setEnabled(false);
             bar.setProgress(0);
             elapsed.setText("0:00");
-            remaining.setText("-0:00");
+            remaining.setText("0:00");
             return;
         }
 
@@ -167,19 +168,17 @@ public class PlayerActivity extends Activity implements MediaHub.Listener {
             if (empty(t) && d != null && d.getTitle() != null) t = d.getTitle().toString();
             if (empty(a) && d != null && d.getSubtitle() != null) a = d.getSubtitle().toString();
         }
-        setTextIfChanged(title, empty(t) ? "UNKNOWN TRACK" : t.toUpperCase());
+        setTextIfChanged(title, empty(t) ? "Unknown track" : t);
         setTextIfChanged(artist, empty(a) ? "" : a);
 
         Bitmap bm = pickArt(m);
         if (bm != shownArt) {
             shownArt = bm;
-            art.setArt(bm);
+            applyArt(bm);
         }
 
         boolean playing = MediaHub.isPlaying(s);
         play.setIcon(playing ? RetroButton.ICON_PAUSE : RetroButton.ICON_PLAY);
-        led.setText(playing ? "● PLAY" : "❚❚ PAUSE");
-        led.setAlpha(playing ? 1f : 0.45f);
 
         long duration = m == null ? 0 : m.getLong(MediaMetadata.METADATA_KEY_DURATION);
         boolean canSeek = s != null && (s.getActions() & PlaybackState.ACTION_SEEK_TO) != 0;
@@ -201,12 +200,21 @@ public class PlayerActivity extends Activity implements MediaHub.Listener {
             }
             pos = Math.min(pos, duration);
             elapsed.setText(format(pos));
-            remaining.setText("-" + format(duration - pos));
+            remaining.setText(format(duration));
         } else {
             bar.setProgress(0);
             elapsed.setText(format(pos));
             remaining.setText("--:--");
         }
+    }
+
+    /** Colors the whole screen from the album art, like Retro Music's player. */
+    private void applyArt(Bitmap bm) {
+        int accent = ArtColors.accent(bm);
+        art.setArt(bm, accent);
+        backdrop.set(ArtColors.blur(bm), accent);
+        bar.setAccent(accent);
+        play.setAccent(accent);
     }
 
     private void updateClock() {
@@ -296,24 +304,39 @@ public class PlayerActivity extends Activity implements MediaHub.Listener {
         }
     }
 
+    /**
+     * Keypad: SELECT (center of the d-pad) brings up the real lock screen / PIN entry,
+     * 4 = back, 5 = play/pause, 6 = next, d-pad left/right = back/next.
+     * Handled here, before any button can grab the key.
+     */
     @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        switch (keyCode) {
-            case KeyEvent.KEYCODE_5:
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        int code = event.getKeyCode();
+        Runnable action = null;
+        switch (code) {
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
-                togglePlay();
-                return true;
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+                action = this::unlock;
+                break;
+            case KeyEvent.KEYCODE_5:
+                action = this::togglePlay;
+                break;
             case KeyEvent.KEYCODE_4:
             case KeyEvent.KEYCODE_DPAD_LEFT:
-                skipPrev();
-                return true;
+                action = this::skipPrev;
+                break;
             case KeyEvent.KEYCODE_6:
             case KeyEvent.KEYCODE_DPAD_RIGHT:
-                skipNext();
-                return true;
+                action = this::skipNext;
+                break;
             default:
-                return super.onKeyDown(keyCode, event);
+                break;
         }
+        if (action == null) return super.dispatchKeyEvent(event);
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+            action.run();
+        }
+        return true; // swallow both down and up so nothing else reacts
     }
 }

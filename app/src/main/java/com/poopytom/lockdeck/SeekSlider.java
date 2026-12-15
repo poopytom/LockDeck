@@ -7,29 +7,36 @@ import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 
-/** LCD-style segmented progress bar you can drag to scrub. */
-public class SegmentBar extends View {
+/** Thin seek slider with a round thumb, colored by the album art. Drag to scrub. */
+public class SeekSlider extends View {
 
     public interface OnSeekListener {
         void onSeek(float fraction);
     }
 
     private final float dp;
-    private final Paint on = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint off = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint head = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint thumb = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private float progress;
     private boolean dragging;
     private float dragFraction;
     private OnSeekListener listener;
 
-    public SegmentBar(Context context, AttributeSet attrs) {
+    public SeekSlider(Context context, AttributeSet attrs) {
         super(context, attrs);
         dp = getResources().getDisplayMetrics().density;
-        on.setColor(0xFF1E2914);
-        off.setColor(0x2A1E2914); // faint "ghost" segments, like a real LCD
-        head.setColor(0xFF1E2914);
+        track.setColor(0x40FFFFFF);
+        track.setStrokeCap(Paint.Cap.ROUND);
+        fill.setStrokeCap(Paint.Cap.ROUND);
+        setAccent(ArtColors.FALLBACK_ACCENT);
+    }
+
+    public void setAccent(int color) {
+        fill.setColor(color);
+        thumb.setColor(color);
+        invalidate();
     }
 
     public void setOnSeekListener(OnSeekListener l) {
@@ -49,41 +56,32 @@ public class SegmentBar extends View {
         return dragFraction;
     }
 
-    private float shown() {
-        return dragging ? dragFraction : progress;
+    private float pad() {
+        return 9 * dp;
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
-        float w = getWidth();
-        float h = getHeight();
-        float segW = 4 * dp;
-        float gap = 2 * dp;
-        int count = Math.max(1, (int) ((w + gap) / (segW + gap)));
-        // spread leftover pixels so the bar is flush on both ends
-        float used = count * segW + (count - 1) * gap;
-        float extra = (w - used) / Math.max(1, count - 1);
-        float barTop = h * 0.2f;
-        float barBottom = h * 0.8f;
-        float frac = shown();
-        int filled = Math.round(frac * count);
-        float x = 0;
-        for (int i = 0; i < count; i++) {
-            Paint p = i < filled ? on : off;
-            canvas.drawRect(x, barTop, x + segW, barBottom, p);
-            x += segW + gap + extra;
-        }
+        float pad = pad();
+        float w = getWidth() - pad * 2;
+        float cy = getHeight() / 2f;
+        float stroke = 4 * dp;
+        track.setStrokeWidth(stroke);
+        fill.setStrokeWidth(stroke);
+        float frac = dragging ? dragFraction : progress;
+        float x = pad + w * frac;
+        canvas.drawLine(pad, cy, pad + w, cy, track);
+        if (frac > 0) canvas.drawLine(pad, cy, x, cy, fill);
         if (isEnabled()) {
-            // playhead marker
-            float hx = Math.min(w - segW, Math.max(0, frac * w - segW / 2));
-            canvas.drawRect(hx, 0, hx + segW, h, head);
+            canvas.drawCircle(x, cy, (dragging ? 9 : 6.5f) * dp, thumb);
         }
     }
 
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         if (!isEnabled()) return false;
-        float f = clamp(e.getX() / Math.max(1, getWidth()));
+        float pad = pad();
+        float f = clamp((e.getX() - pad) / Math.max(1, getWidth() - pad * 2));
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 dragging = true;
